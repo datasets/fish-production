@@ -1,0 +1,227 @@
+{
+  "name": "fish-production",
+  "title": "World Fish Production: Wild Capture and Aquaculture since 1950",
+  "description": "Fish farms produced 103 million tonnes of fish, crustaceans and molluscs in 2024, more than the world's wild catch of 92 million tonnes, which has hardly grown since 1990. Farming has overtaken fishing since 2022 (the two were level in 2021). Wild capture and aquaculture of aquatic animals and seaweeds for every country, each year since 1950, from the Food and Agriculture Organization of the United Nations (FAO).",
+  "keywords": [
+    "fish",
+    "fisheries",
+    "aquaculture",
+    "fish farming",
+    "seaweed",
+    "oceans",
+    "food",
+    "FAO"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "path": "https://creativecommons.org/licenses/by/4.0/",
+      "title": "Creative Commons Attribution 4.0 (FAO statistical database terms of use)"
+    }
+  ],
+  "sources": [
+    {
+      "title": "FAO, Global Fishery and Aquaculture Production Statistics (FishStat), global production quantity 1950-2024, release 2026.1.0",
+      "path": "https://www.fao.org/fishery/en/collection/global_production"
+    },
+    {
+      "title": "FAO, Global production quantity data file (zip)",
+      "path": "https://www.fao.org/fishery/static/Data/GlobalProduction_2026.1.0.zip"
+    }
+  ],
+  "upkeep": {
+    "mode": "frozen",
+    "snapshot": "2026-12-19"
+  },
+  "status": "structured",
+  "resources": [
+    {
+      "name": "fish-production-world",
+      "path": "data/fish-production-world.csv",
+      "title": "World wild capture and aquaculture production, tonnes, 1950-2024",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "year"
+        ],
+        "fields": [
+          {
+            "name": "year",
+            "type": "year",
+            "description": "Year."
+          },
+          {
+            "name": "capture",
+            "type": "number",
+            "description": "Wild capture of aquatic animals (fish, crustaceans, molluscs and other aquatic animals) at sea and in inland waters. Tonnes live weight."
+          },
+          {
+            "name": "aquaculture",
+            "type": "number",
+            "description": "Farmed production of aquatic animals, freshwater, brackishwater and marine combined. Tonnes live weight."
+          },
+          {
+            "name": "algae_capture",
+            "type": "number",
+            "description": "Wild harvest of seaweeds and other aquatic plants. Tonnes live weight."
+          },
+          {
+            "name": "algae_aquaculture",
+            "type": "number",
+            "description": "Farmed seaweeds and other aquatic plants. Tonnes live weight."
+          }
+        ]
+      }
+    },
+    {
+      "name": "fish-production-by-country",
+      "path": "data/fish-production-by-country.csv",
+      "title": "Wild capture and aquaculture production by country, tonnes, 1950-2024",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "country_code",
+          "year"
+        ],
+        "fields": [
+          {
+            "name": "country_code",
+            "type": "string",
+            "description": "ISO 3166-1 alpha-3 code (FAO uses codes such as SUN for the USSR and YUG for Yugoslavia); for the few entries without one (Ethiopia PDR and Sudan before their splits, and 'Other NEI', catches not attributed to a country), FAO's UN M49 numeric code."
+          },
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country or territory name as FAO gives it, including former countries, marked [former], for the years they existed."
+          },
+          {
+            "name": "year",
+            "type": "year",
+            "description": "Year."
+          },
+          {
+            "name": "capture",
+            "type": "number",
+            "description": "Wild capture of aquatic animals (fish, crustaceans, molluscs and other aquatic animals) at sea and in inland waters. Tonnes live weight."
+          },
+          {
+            "name": "aquaculture",
+            "type": "number",
+            "description": "Farmed production of aquatic animals, freshwater, brackishwater and marine combined. Tonnes live weight."
+          },
+          {
+            "name": "algae_capture",
+            "type": "number",
+            "description": "Wild harvest of seaweeds and other aquatic plants. Tonnes live weight."
+          },
+          {
+            "name": "algae_aquaculture",
+            "type": "number",
+            "description": "Farmed seaweeds and other aquatic plants. Tonnes live weight."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "capture-vs-farmed",
+      "title": "Fish farms now produce more than the world's wild catch, which has barely grown since 1990",
+      "description": "World production of fish, crustaceans, molluscs and other aquatic animals, million tonnes live weight, by wild capture and aquaculture, 1950 to 2024 (FAO). Seaweeds are not included.",
+      "resources": [
+        "fish-production-world"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 320,
+        "transform": [
+          {
+            "calculate": "toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "fold": [
+              "capture",
+              "aquaculture"
+            ],
+            "as": [
+              "k",
+              "v"
+            ]
+          },
+          {
+            "calculate": "toNumber(datum.v)/1e6",
+            "as": "mt"
+          },
+          {
+            "calculate": "datum.k == 'capture' ? 'Wild capture' : 'Aquaculture (farmed)'",
+            "as": "Source"
+          }
+        ],
+        "mark": {
+          "type": "line",
+          "strokeWidth": 2.5
+        },
+        "encoding": {
+          "x": {
+            "field": "yr",
+            "type": "quantitative",
+            "scale": {
+              "domain": [
+                1950,
+                2024
+              ]
+            },
+            "axis": {
+              "title": null,
+              "format": "d",
+              "tickCount": 8
+            }
+          },
+          "y": {
+            "field": "mt",
+            "type": "quantitative",
+            "axis": {
+              "title": "Million tonnes"
+            }
+          },
+          "color": {
+            "field": "Source",
+            "type": "nominal",
+            "title": null,
+            "scale": {
+              "domain": [
+                "Aquaculture (farmed)",
+                "Wild capture"
+              ],
+              "range": [
+                "#111827",
+                "#8b929d"
+              ]
+            }
+          },
+          "tooltip": [
+            {
+              "field": "Source"
+            },
+            {
+              "field": "yr",
+              "type": "quantitative",
+              "format": "d",
+              "title": "Year"
+            },
+            {
+              "field": "mt",
+              "type": "quantitative",
+              "format": ".1f",
+              "title": "Million tonnes"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
